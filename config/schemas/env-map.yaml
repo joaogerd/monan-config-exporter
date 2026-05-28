@@ -1,0 +1,146 @@
+# =============================================================================
+# Technical mapping between the user-facing site YAML and shell variables.
+#
+# Keep site files such as config/sites/jaci.yaml simple. Add or change exported
+# variables here when scripts need new environment values.
+# =============================================================================
+
+variables:
+  PROJECT_ROOT:
+    path: project.root
+    required: true
+
+  STACK_OWNER:
+    path: stack.owner
+    default_from_env: USER
+    required: true
+
+  STACK_INSTANCE:
+    path: stack.instance
+    required: true
+
+  STACK_WORK_ROOT:
+    path: stack.work_root
+    default_template: "/p/projetos/monan_das/${STACK_OWNER}/work/${STACK_INSTANCE}"
+
+  STACK_ROOT:
+    path: stack.root
+    default_template: "${STACK_WORK_ROOT}/spack-stack"
+
+  STACK_ENV_NAME:
+    path: stack.env_name
+    required: true
+
+  STACK_MODULE_ROOT:
+    path: stack.module_root
+    default_template: "${STACK_ROOT}/envs/${STACK_ENV_NAME}/modules"
+
+  STACK_SITE_SETUP:
+    path: stack.site_setup
+    default: configs/sites/tier2/jaci/setup.sh
+
+  STACK_ENV_MODULE:
+    path: stack.env_module
+    required: true
+
+  MONAN_JEDI_RUN_ID:
+    path: build.id
+    default: monan-jedi-mpas-only
+
+  MONAN_JEDI_BUILD_JOBS:
+    path: build.jobs
+    default: 8
+
+  MONAN_JEDI_MODEL_DOUBLE_PRECISION:
+    path: model.double_precision
+    default: ON
+
+  MONAN_JEDI_CC:
+    path: compilers.cc
+    default: cc
+
+  MONAN_JEDI_CXX:
+    path: compilers.cxx
+    default: CC
+
+  MONAN_JEDI_FC:
+    path: compilers.fc
+    default: ftn
+
+  MONAN_JEDI_F77:
+    path: compilers.f77
+    default: ftn
+
+  MONAN_JEDI_F90:
+    path: compilers.f90
+    default: ftn
+
+  MONAN_JEDI_MPICC:
+    path: mpi.mpicc
+    default: cc
+
+  MONAN_JEDI_MPICXX:
+    path: mpi.mpicxx
+    default: CC
+
+  MONAN_JEDI_MPIFC:
+    path: mpi.mpifc
+    default: ftn
+
+  MONAN_JEDI_MPIF77:
+    path: mpi.mpif77
+    default: ftn
+
+  MONAN_JEDI_MPIF90:
+    path: mpi.mpif90
+    default: ftn
+
+  JEDI_BUNDLE_REPO:
+    path: jedi_bundle.repo
+    default: https://github.com/JCSDA/jedi-bundle.git
+
+  JEDI_BUNDLE_REF:
+    path: jedi_bundle.ref
+    default: develop
+
+  JEDI_BUNDLE_CMAKELISTS_TEMPLATE:
+    path: jedi_bundle.cmakelists_template
+    default: templates/CMakeLists.monan-jedi-mpas-only.txt
+
+  MONAN_JEDI_CTEST_REGEX:
+    path: ctest.login_regex
+    default: "^mpasjedi_coding_norms$"
+
+  MONAN_JEDI_CTEST_PBS_REGEX:
+    path: ctest.pbs_regex
+    default: ""
+
+  MONAN_JEDI_CTEST_EXCLUDE_REGEX:
+    path: ctest.exclude_regex
+    default: ""
+
+  MONAN_JEDI_CTEST_JOBS:
+    path: ctest.jobs
+    default: 1
+
+  ALLOW_LOGIN_NODE_MPI_TESTS:
+    path: ctest.allow_login_node_mpi_tests
+    default: false
+    type: bool
+
+  MONAN_JEDI_PBS_QUEUE:
+    path: pbs.queue
+    default: pesqmini
+
+  MONAN_JEDI_PBS_NCPUS:
+    path: pbs.ncpus
+    default: 64
+
+  MONAN_JEDI_PBS_WALLTIME:
+    path: pbs.walltime
+    default: "00:30:00"
+
+  MONAN_JEDI_SUBMIT_JOB:
+    path: pbs.submit_job
+    default: true
+    type: bool

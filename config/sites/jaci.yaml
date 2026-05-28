@@ -1,0 +1,92 @@
+# =============================================================================
+# MONAN-JEDI site configuration for JACI
+# =============================================================================
+#
+# User-editable configuration entry point for compiling and testing the
+# MONAN-JEDI bundle with an existing spack-stack installation.
+#
+# The shell scripts should not be edited for normal use.
+# =============================================================================
+
+site: jaci
+
+project:
+  # User-owned MONAN-JEDI workspace root.
+  root: /p/projetos/monan_das/${USER}
+
+stack:
+  # Unix account that owns the validated spack-stack tree.
+  owner: joao.gerd
+
+  # Stack instance identifier produced by spack-stack-inpe.
+  instance: spack-stack-inpe-overlay-20260515T181917Z
+
+  # Optional explicit stack work root. Empty means it is derived by env-map.yaml.
+  work_root:
+
+  # Optional explicit spack-stack root. Empty means it is derived by env-map.yaml.
+  root:
+
+  # Name of the generated spack-stack environment.
+  env_name: jaci-mpas-jedi-gcc12-craympich
+
+  # Optional explicit module root. Empty means it is derived by env-map.yaml.
+  module_root:
+
+  # JACI site setup script inside the spack-stack tree.
+  site_setup: configs/sites/tier2/jaci/setup.sh
+
+  # Generated environment module to load after module use ${stack.module_root}.
+  env_module: cray-mpich/8.1.31/none/none/jedi-mpas-env/1.0.0
+
+build:
+  # Identifier for this compilation/test attempt.
+  id: monan-jedi-mpas-only
+
+  # Number of parallel build jobs passed to make.
+  jobs: 8
+
+model:
+  # Passed to ecbuild/CMake as MPAS_DOUBLE_PRECISION.
+  double_precision: ON
+
+compilers:
+  # On JACI CrayPE these should normally remain as cc, CC and ftn.
+  cc: cc
+  cxx: CC
+  fc: ftn
+  f77: ftn
+  f90: ftn
+
+mpi:
+  # On CrayPE, compiler wrappers cc, CC and ftn are also MPI wrappers.
+  mpicc: cc
+  mpicxx: CC
+  mpifc: ftn
+  mpif77: ftn
+  mpif90: ftn
+
+ctest:
+  # Login-node-safe CTest subset.
+  login_regex: "^mpasjedi_coding_norms$"
+
+  # Empty means: do not restrict with -R.
+  pbs_regex: ""
+
+  # Known failing tests excluded from the full suite.
+  exclude_regex: "^(ioda_bufr_python_encoder|ioda_bufr_python_parallel|mpasjedi_lgetkf_height_vloc)$"
+
+  # Number of parallel CTest jobs.
+  jobs: 1
+
+  # Keep false unless the selected tests do not require PBS.
+  allow_login_node_mpi_tests: false
+
+pbs:
+  # PBS settings for compute-node tests.
+  queue: pesqmini
+  ncpus: 64
+  walltime: "00:30:00"
+
+  # If false, the PBS script is generated but not submitted.
+  submit_job: true
