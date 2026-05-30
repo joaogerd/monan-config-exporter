@@ -2,38 +2,66 @@
 # MONAN-JEDI site configuration for JACI
 # =============================================================================
 #
-# User-editable configuration entry point for compiling and testing the
-# MONAN-JEDI bundle with an existing spack-stack installation.
-#
+# This file is the user-editable configuration entry point for compiling and
+# testing the MONAN-JEDI bundle with an existing spack-stack installation.
 # The shell scripts should not be edited for normal use.
+#
+# Important concept
+# -----------------
+# This build/test setup has two independent filesystem areas:
+#
+#   1. project.root
+#      User-owned area where MONAN-JEDI writes build trees and logs.
+#      This must be writable by the user running the scripts.
+#
+#   2. stack.root or stack.owner + stack.instance
+#      Location of an existing spack-stack installation. This stack may be owned
+#      by another user and may be read-only for normal MONAN-JEDI users.
+#
+# Do not assume that the stack is under project.root.
+# A user may work in their own directory while consuming a stack maintained by
+# another account.
 # =============================================================================
 
 site: jaci
 
 project:
   # User-owned MONAN-JEDI workspace root.
+  # Build trees are created under: ${project.root}/work/${build.id}
+  # Logs are created under:        ${project.root}/logs/${build.id}
   root: /p/projetos/monan_das/${USER}
 
 stack:
   # Unix account that owns the validated spack-stack tree.
+  # If the current user owns the stack, this may be ${USER}.
+  # If a shared stack maintained by another account is used, set that owner here.
   owner: joao.gerd
 
   # Stack instance identifier produced by spack-stack-inpe.
+  # Used only to derive stack.work_root and stack.root when those are not set.
   instance: spack-stack-inpe-overlay-20260515T181917Z
 
-  # Optional explicit stack work root. Empty means it is derived by env-map.yaml.
+  # Optional explicit stack work root.
+  # If empty or omitted, the scripts derive:
+  #   /p/projetos/monan_das/${stack.owner}/work/${stack.instance}
   work_root:
 
-  # Optional explicit spack-stack root. Empty means it is derived by env-map.yaml.
+  # Optional explicit spack-stack root.
+  # If empty or omitted, the scripts derive:
+  #   ${stack.work_root}/spack-stack
   root:
 
   # Name of the generated spack-stack environment.
   env_name: jaci-mpas-jedi-gcc12-craympich
 
-  # Optional explicit module root. Empty means it is derived by env-map.yaml.
+  # Optional explicit module root.
+  # If empty or omitted, the scripts derive:
+  #   ${stack.root}/envs/${stack.env_name}/modules
   module_root:
 
   # JACI site setup script inside the spack-stack tree.
+  # This is the site setup, not the root spack-stack setup.sh.
+  # Normal users should not source ${stack.root}/setup.sh.
   site_setup: configs/sites/tier2/jaci/setup.sh
 
   # Generated environment module to load after module use ${stack.module_root}.
@@ -41,16 +69,35 @@ stack:
 
 build:
   # Identifier for this compilation/test attempt.
+  # Change this when you want a new independent build/log tree.
   id: monan-jedi-mpas-only
 
   # Number of parallel build jobs passed to make.
   jobs: 8
 
 model:
-  # Passed to ecbuild/CMake as MPAS_DOUBLE_PRECISION.
-  double_precision: ON
+  # MONAN/MPAS precision mode passed to ecbuild/CMake as MPAS_DOUBLE_PRECISION.
+  #
+  # IMPORTANT:
+  #   Keep this value quoted.
+  #
+  # YAML may interpret unquoted ON/OFF as boolean values. Therefore, always use:
+  #
+  #   double_precision: 'ON'
+  #   double_precision: 'OFF'
+  #
+  # Recommended values:
+  #   'ON'  - validation mode. Use this when running the mpas-jedi CTest suite.
+  #           Upstream CTest reference files are produced with double precision.
+  #   'OFF' - workflow mode. Use this only when the target workflow/tutorial
+  #           requires a single-precision MPAS build.
+  #
+  # Some CTest cases may fail with 'OFF' because single-precision output can
+  # differ from double-precision reference files by more than the test tolerance.
+  double_precision: 'ON'
 
 compilers:
+  # Compiler commands or absolute paths used by CMake/ecbuild.
   # On JACI CrayPE these should normally remain as cc, CC and ftn.
   cc: cc
   cxx: CC
@@ -59,7 +106,8 @@ compilers:
   f90: ftn
 
 mpi:
-  # On CrayPE, compiler wrappers cc, CC and ftn are also MPI wrappers.
+  # MPI compiler commands or absolute paths.
+  # On CrayPE, the compiler wrappers cc, CC and ftn are also the MPI wrappers.
   mpicc: cc
   mpicxx: CC
   mpifc: ftn
@@ -70,6 +118,7 @@ ctest:
   # Login-node-safe CTest subset.
   login_regex: "^mpasjedi_coding_norms$"
 
+  # Full PBS/compute-node CTest run.
   # Empty means: do not restrict with -R.
   pbs_regex: ""
 
@@ -79,7 +128,7 @@ ctest:
   # Number of parallel CTest jobs.
   jobs: 1
 
-  # Keep false unless the selected tests do not require PBS.
+  # Keep false unless you explicitly know the selected tests do not require PBS.
   allow_login_node_mpi_tests: false
 
 pbs:
